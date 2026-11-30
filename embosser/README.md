@@ -25,6 +25,17 @@ systemd-run --user --scope -p MemoryMax=4G cad run embosser/check_fit.py   # exp
 
 The `cad run` output prints the ids. Run the checks with a memory cap, because the CAD kernel can use a lot of memory.
 
+## Print
+
+Sliced for the Creality Hi at Helix Lab with OrcaSlicer 2.4.2 and the dotfiles `tools/3d-print/slice.py` (PETG, 240 °C nozzle, 80 °C High Temp Plate, 0.2 mm layers, 25 % infill like the designer's profile, 3 walls, no supports):
+
+- `gcode/embosser_robot_rollers_knob_PETG_1h56m.gcode`: both robot rollers and the knob, with a 6 mm brim, because the 60 mm rollers stand on a small footprint.
+- `gcode/embosser_body_gears_PETG_3h43m.gcode`: body, body top and the 4 gears, without brim, so no brim stubs stay on the gear teeth.
+
+The designer recommends PLA and grease on the gears. PETG is what the lab printer has loaded, so test the snap fits and the gears before you force them.
+
+Assembly (from the designer's page): align the bottom gears at the marked dot and stripe, and the top gears at their marks, and grease between and under the gears. Install both robot rollers the same way up.
+
 ## Status
 
-Modeled and checked in CAD (2026-11-30), not yet printed. Next: print both rollers in PLA, as the designer recommends, and emboss a spare card.
+Modeled and checked in CAD, sliced (2026-11-30). Not yet printed.
