@@ -32,6 +32,11 @@ Sliced for the Creality Hi at Helix Lab with OrcaSlicer 2.4.2 and the dotfiles `
 - `gcode/embosser_robot_rollers_knob_PETG_1h56m.gcode`: both robot rollers and the knob, with a 6 mm brim, because the 60 mm rollers stand on a small footprint.
 - `gcode/embosser_body_gears_PETG_3h43m.gcode`: body, body top and the 4 gears, without brim, so no brim stubs stay on the gear teeth.
 
+For a Prusa CORE One or CORE One+ (in parallel with the Creality), `slice_coreone.py` slices the rollers and knob with OrcaSlicer's Prusa profiles (PETG, 85 °C bed, 25 % infill, 3 walls, 5 mm brim). It flattens the Prusa presets over their full inheritance chain, because the OrcaSlicer command line resolves only one level. Pick the file that matches the nozzle; the printer checks the nozzle type and the model at the start:
+
+- `gcode/embosser_robot_rollers_knob_PETG_COREONE_std0.4_3h14m.gcode`: standard 0.4 nozzle (0.20mm STRUCTURAL).
+- `gcode/embosser_robot_rollers_knob_PETG_COREONE_HF0.4_2h27m.gcode`: high-flow 0.4 nozzle (0.20mm SPEED).
+
 The designer recommends PLA and grease on the gears. PETG is what the lab printer has loaded, so test the snap fits and the gears before you force them.
 
 Assembly (from the designer's page): align the bottom gears at the marked dot and stripe, and the top gears at their marks, and grease between and under the gears. Install both robot rollers the same way up.
