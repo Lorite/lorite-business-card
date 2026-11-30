@@ -58,6 +58,7 @@ All content stays at least 5 mm inside the trim line, so a small cutting error d
 | `robots-render/` | Renders the robot drawing again from the Slidev theme: `PW=<dir with playwright@1.63.0> robots-render/make.sh`. |
 | `layout-variants/` | Alternative layouts I considered: two columns, teal panel, and Spot standing on a hairline. |
 | `v1-trading-card/` | The first design, a holographic-style trading card (63 × 88 mm). |
+| `embosser/` | Rollers with small Spot and drone shapes for a 3D-printed business card embosser (CC BY-NC-SA 4.0, see its README). |
 
 ## Credits
 

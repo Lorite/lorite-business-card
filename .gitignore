@@ -10,3 +10,8 @@ contact-qr.png
 robots-render/stick.js
 robots-render/robots.js
 robots-render/duo.png
+
+# Original embosser files by Makerspace.Online (CC BY-NC-SA 4.0), from MakerWorld 148536
+embosser/original/
+# Embosser STLs rebuilt by embosser/assemble.py
+embosser/build/
