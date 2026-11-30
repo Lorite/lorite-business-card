@@ -36,6 +36,7 @@ GAP = A - 2 * R  # 0.1 mm: the card is squeezed, as with the original rollers
 RECESS_DEPTH = 1.2  # as the original recesses
 RECESS_CLEAR = PAPER + 0.2  # 2D widening of the recess: paper wrap plus a margin
 ROLL_EXTRA = 0.6  # extra recess length along the rolling direction, each way (check_fit.py)
+RECESS_CLOSE = 0.8  # fill gaps under 2 x 0.8 mm in a recess outline: no fins under the 0.8 mm printable wall
 
 ROW_Z = [7.0, 18.5, 30.0, 41.5, 53.0]  # row centers along the roller
 PERIOD = 90.0  # degrees: the pattern repeats every quarter turn
@@ -126,14 +127,16 @@ def bumps(offset=0.0, extra_h=0.0):
     return parts
 
 
-def recess_cutters(depth, clear, roll_extra=0.0):
+def recess_cutters(depth, clear, roll_extra=0.0, close=0.0):
     """Static recesses of the negative roller, in its own frame.
 
     A robot at angle t on the positive roller meets the negative roller at angle pi - t (equal
     to -t modulo 90 degrees, the rule measured on the original rollers), and the
     circumferential direction is mirrored there. The 2D motif is mirrored, widened by `clear`
     (paper wrap plus margin), stretched by `roll_extra` each way along the rolling direction
-    (the robot's front and rear edges sweep while they roll in and out), and cut `depth` deep.
+    (the robot's front and rear edges sweep while they roll in and out), closed by `close`
+    (gaps narrower than 2 x close, such as between Spot's legs, become recess, because the
+    fins left there are thinner than a 0.4 mm nozzle can print), and cut `depth` deep.
     """
     ring = annulus(R - depth, R + 2)
     parts = []
@@ -142,6 +145,8 @@ def recess_cutters(depth, clear, roll_extra=0.0):
         s = bd.offset(mirrored, amount=clear)
         if roll_extra:
             s = bd.Pos(-roll_extra, 0) * s + s + bd.Pos(roll_extra, 0) * s
+        if close:
+            s = bd.offset(bd.offset(s, amount=close), amount=-close)
         parts.append(bd.Rot(0, 0, math.degrees(math.pi - ang)) * (radial_prism(s, z, R + 3) & ring))
     return parts
 
@@ -159,7 +164,7 @@ def positive_ring():
 @model
 def negative_ring():
     body = base_ring()
-    for c in recess_cutters(RECESS_DEPTH, RECESS_CLEAR, ROLL_EXTRA):
+    for c in recess_cutters(RECESS_DEPTH, RECESS_CLEAR, ROLL_EXTRA, RECESS_CLOSE):
         body -= c
     body.label = "negative_ring"
     body.color = NEG_COLOR

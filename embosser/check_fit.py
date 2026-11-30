@@ -23,9 +23,9 @@ import robot_rollers as rr  # noqa: E402
 SAMPLES = (0, 4)
 
 
-def negative_body(depth, clear, roll_extra=0.0):
+def negative_body(depth, clear, roll_extra=0.0, close=0.0):
     body = rr.base_ring()
-    for c in rr.recess_cutters(depth, clear, roll_extra):
+    for c in rr.recess_cutters(depth, clear, roll_extra, close):
         body -= c
     return body
 
@@ -50,7 +50,7 @@ def worst_overlap(neg, fat_bumps, half=0.65, step=0.02):
 
 if __name__ == "__main__":
     fat = rr.bumps(offset=rr.PAPER)
-    design = worst_overlap(negative_body(rr.RECESS_DEPTH, rr.RECESS_CLEAR, rr.ROLL_EXTRA), fat)
+    design = worst_overlap(negative_body(rr.RECESS_DEPTH, rr.RECESS_CLEAR, rr.ROLL_EXTRA, rr.RECESS_CLOSE), fat)
     print(f"design: worst overlap {design[0]:.4f} mm3 (motif {design[1]}, phi {design[2]})", flush=True)
     fault = worst_overlap(negative_body(rr.RECESS_DEPTH, 0.0), fat)
     print(f"planted fault (no clearance): worst overlap {fault[0]:.4f} mm3 (motif {fault[1]}, phi {fault[2]})")
