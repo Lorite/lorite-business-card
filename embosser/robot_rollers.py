@@ -1,4 +1,4 @@
-"""Embosser rollers with small Spot and Crazyflie silhouettes.
+"""Embosser rollers with Spot and Crazyflie silhouettes (v2: fewer, bigger, bolder robots).
 
 For the Makerspace.Online "Business Card Embosser" (https://makerworld.com/en/models/148536,
 CC BY-NC-SA 4.0). This remix keeps that license.
@@ -19,6 +19,17 @@ Sizes measured from the original STL files (2026-11-30):
 roller_pair is the mechanism: both axles on a frame, coupled 1 to -1 by gear_pair "roll", with
 the card wrap (the robots widened by the card thickness) fixed to the positive roller.
 checks/rolling_fit.py runs `cad model interference` on it at roll angles over one period.
+
+v2 (2026-12-04): v1 had 5 rows of 10 mm robots with 1.1 mm legs and arms, and a 0.6 mm recess
+clearance for a 0.4 mm card. On the 300 g ITU card (0.345 mm) the robots were not
+recognizable, the card only looked wrinkled: a 1.1 mm leg wrapped in 0.35 mm board, inside a
+recess widened by 0.6 mm and closed over gaps under 1.6 mm, leaves a blob. v2 has 3 rows of
+robots about 1.65x bigger, every leg and arm at least 2.2 mm, and 0.45 mm clearance.
+
+Size limit: radial_prism projects the flat motif onto the cylinder (it does not wrap it), so a
+motif u mm off center lands at angle asin(u / r). A Spot recess must stay well inside its 90
+degree period at the recess bottom (r = 13.8): Spot half-length 8.15 + clearance + ROLL_EXTRA
+gives about 43 degrees of the 45 available. A longer Spot needs a real wrap, not a projection.
 """
 
 import math
@@ -35,16 +46,16 @@ SOCKET_DEPTH = 11.0
 SOCKET_CHAMFER = 1.0  # 45 degree chamfer at the socket mouth (original: 14 x 14 at the end face)
 
 H = 1.2  # height of the raised robots, as the original dots
-PAPER = 0.4  # card thickness (300 g/m2 Invercote Creato is about 0.4 mm), mm
+PAPER = 0.35  # card thickness: 300 g/m2 Invercote Creato is 0.345 mm (Holmen data), mm
 A = 30.1  # center distance of the two rollers, from the body's axle holes
 GAP = A - 2 * R  # 0.1 mm: the card is squeezed, as with the original rollers
 
 RECESS_DEPTH = 1.2  # as the original recesses
-RECESS_CLEAR = PAPER + 0.2  # 2D widening of the recess: paper wrap plus a margin
-ROLL_EXTRA = 0.6  # extra recess length along the rolling direction, each way (checks/rolling_fit.py)
+RECESS_CLEAR = PAPER + 0.1  # 2D widening of the recess: paper wrap plus a margin (v1: 0.2 margin on 0.4)
+ROLL_EXTRA = 0.8  # extra recess length along the rolling direction, each way (checks/rolling_fit.py; v2: 0.6 touched at roll 22 to 24 deg)
 RECESS_CLOSE = 0.8  # fill gaps under 2 x 0.8 mm in a recess outline: no fins under the 0.8 mm printable wall
 
-ROW_Z = [7.0, 18.5, 30.0, 41.5, 53.0]  # row centers along the roller
+ROW_Z = [10.0, 30.0, 50.0]  # row centers along the roller: Spot, drone, Spot (v1: 5 rows)
 PERIOD = 90.0  # degrees: the pattern repeats every quarter turn
 
 POS_COLOR = "#f2c94c"  # Spot yellow
@@ -60,29 +71,38 @@ def stroke(p1, p2, w):
     return bar + bd.Pos(x1, y1) * bd.Circle(w / 2) + bd.Pos(x2, y2) * bd.Circle(w / 2)
 
 
-def spot_2d():
-    """Side view of Spot, facing +x, about 10.6 x 6.8 mm. Smallest width 1.1 mm."""
-    body = bd.Pos(0, 1.0) * bd.RectangleRounded(7.6, 2.0, 0.5)
-    head = bd.Polygon((3.2, 0.0), (5.3, 0.25), (5.3, 1.55), (3.2, 2.0), align=None)  # counterclockwise: +Z, merges with the body
-    payload = bd.Pos(-1.0, 2.35) * bd.RectangleRounded(3.4, 0.9, 0.3)
+SPOT_K = 1.65  # v2 scale of the v1 Spot outline: about 16.0 x 11.2 mm
+LEG_W = 2.2  # v2 leg width (v1: 1.1 mm)
+
+
+def spot_2d(k=SPOT_K, leg_w=LEG_W):
+    """Side view of Spot, facing +x, about 16.0 x 11.2 mm. Smallest width 2.2 mm (the legs)."""
+    body = bd.Pos(0, 1.0 * k) * bd.RectangleRounded(7.6 * k, 2.0 * k, 0.5 * k)
+    head = bd.Polygon((3.2 * k, 0.0), (5.3 * k, 0.25 * k), (5.3 * k, 1.55 * k), (3.2 * k, 2.0 * k), align=None)  # counterclockwise: +Z, merges with the body
+    payload = bd.Pos(-1.0 * k, 2.35 * k) * bd.RectangleRounded(3.4 * k, 0.9 * k, 0.3 * k)
     legs = bd.Sketch()
-    for hip in (-2.6, 2.4):
-        knee = (hip - 1.3, -1.4)
-        foot = (hip + 0.1, -3.2)
-        legs += stroke((hip, 0.3), knee, 1.1) + stroke(knee, foot, 1.1)
-        legs += bd.Pos(*foot) * bd.Circle(0.75)
+    for hip in (-2.6 * k, 2.4 * k):
+        knee = (hip - 1.3 * k, -1.4 * k)
+        foot = (hip + 0.1 * k, -3.2 * k)
+        legs += stroke((hip, 0.3 * k), knee, leg_w) + stroke(knee, foot, leg_w)
+        legs += bd.Pos(*foot) * bd.Circle(0.75 * k)
     shape = body + head + payload + legs
-    return bd.Pos(0, 0.4) * shape  # center it vertically
+    return bd.Pos(0, 0.4 * k) * shape  # center it vertically
 
 
 def drone_2d():
-    """Top view of a quadrotor (Crazyflie-like X frame), about 8.6 x 8.6 mm."""
-    d = 2.5  # motor offset from the center along x and y
-    shape = bd.RectangleRounded(2.8, 2.8, 0.6)
-    shape += stroke((-d, -d), (d, d), 1.1) + stroke((-d, d), (d, -d), 1.1)
+    """Top view of a quadrotor (Crazyflie-like X frame), about 13.8 x 13.8 mm (v1: 8.6 mm).
+
+    The rotors are relatively smaller than in v1, so the gap between neighbors is 4.6 mm and
+    the notches between the rotors stay open in the recess (widened 0.45 mm and stretched
+    0.8 mm along the rolling direction) instead of a rounded square.
+    """
+    d = 4.6  # motor offset from the center along x and y
+    shape = bd.RectangleRounded(4.6, 4.6, 1.0)
+    shape += stroke((-d, -d), (d, d), 2.2) + stroke((-d, d), (d, -d), 2.2)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            shape += bd.Pos(sx * d, sy * d) * bd.Circle(1.8)
+            shape += bd.Pos(sx * d, sy * d) * bd.Circle(2.3)
     return shape
 
 

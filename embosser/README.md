@@ -1,17 +1,23 @@
 # Robot embosser rollers
 
-A pair of rollers for the [Business Card Embosser](https://makerworld.com/en/models/148536) by Makerspace.Online, with small Spot and Crazyflie silhouettes. The original design is licensed under CC BY-NC-SA 4.0, so these rollers use the same license: no commercial use, credit the designer, share alike.
+A pair of rollers for the [Business Card Embosser](https://makerworld.com/en/models/148536) by Makerspace.Online, with Spot and Crazyflie silhouettes. The original design is licensed under CC BY-NC-SA 4.0, so these rollers use the same license: no commercial use, credit the designer, share alike.
 
 - `robot_rollers.py`: the build123d models, all in B-rep (no mesh booleans).
-  - `positive_roller`: the plain roller with the raised robots (5 rows along the roller, Spot and drone rows alternating, one robot per 90 degrees per row, 1.2 mm high).
-  - `negative_roller`: mirrored recesses, 1.2 mm deep, widened by the card thickness plus a margin and stretched along the rolling direction. Each recess outline closes gaps under 1.6 mm (`RECESS_CLOSE`), so no fin is thinner than the 0.8 mm printable wall.
-  - `roller_pair`: the mechanism. Both rollers turn on their axles, coupled 1 to -1 by `gear_pair` (joint `roll`), and the card wrap (the robots widened by the 0.4 mm card) is fastened to the positive roller.
+  - `positive_roller`: the plain roller with the raised robots, 1.2 mm high. v2 (2026-12-04): 3 rows along the roller (Spot, drone, Spot), one robot per 90 degrees per row, the drone row turned by 45 degrees. Spot is about 16 × 11 mm and the drone about 13.8 mm, every leg and arm 2.2 mm wide.
+  - `negative_roller`: mirrored recesses, 1.2 mm deep, widened by 0.45 mm (the 0.35 mm card plus 0.1 mm) and stretched 0.8 mm each way along the rolling direction. Each recess outline closes gaps under 1.6 mm (`RECESS_CLOSE`), so no fin is thinner than the 0.8 mm printable wall.
+  - `roller_pair`: the mechanism. Both rollers turn on their axles, coupled 1 to -1 by `gear_pair` (joint `roll`), and the card wrap (the robots widened by the 0.35 mm card) is fastened to the positive roller.
   - `roller_pair_no_clearance`: the same pair with recesses that have no clearance, the planted fault for the rolling check.
 - The plain roller (radius 15, length 60, 1 mm round on the outer edges, a 12 mm square gear socket 11 mm deep with a 1 mm chamfer at both ends) is rebuilt from measurements of the designer's Polkadot roller, so the gears and the body stay as the designer made them.
 - `checks/measure_original.py`: measures the original rollers, gear peg and body axles from the STL vertices with the plugin's `stl.read`.
 - `checks/socket_matches.py`: every vertex of the original socket and outer rim must lie on the modeled plain roller (largest distance 0.008 mm).
 - `checks/rolling_fit.py [step]`: `cad.model.interference` on `roller_pair` at every roll angle from 0 to 89 degrees (the pattern repeats every 90). The card wrap on the positive roller is a fit, so only a collision with the negative roller counts. The planted fault must collide first, which proves the check can fail.
 - `original/` (not in git): the designer's STL files from MakerWorld. Download them there yourself, the checks need the Polkadot rollers.
+
+## v1 and v2
+
+v1 (2026-11-30) had 5 rows of robots about 10 mm long with 1.1 mm legs and arms, and a 0.6 mm recess clearance for a 0.4 mm card. On the 300 g ITU card (Invercote Creato, 0.345 mm) the robots were not recognizable, the card only looked wrinkled: a 0.35 mm board cannot follow a 1.1 mm leg, and the wide recess, closed over gaps under 1.6 mm, turned each robot into a blob. v2 has fewer, bigger and bolder robots and a tighter recess. The v1 gcode stays in `gcode/` under its old names, the v2 files carry `v2` in their names.
+
+The robots cannot grow much more: `radial_prism` projects the flat motif onto the cylinder instead of wrapping it, so a Spot recess already covers about 43 of the 45 degrees available at the recess bottom. A bigger robot needs a real wrap of the motif, or a 180 degree period with marked gears.
 
 ## Measured from the original rollers
 
@@ -47,6 +53,12 @@ For a Prusa CORE One or CORE One+ (in parallel with the Creality), the same tool
 
 - `gcode/embosser_robot_rollers_knob_PETG_COREONE_std0.4_3h14m.gcode`: standard 0.4 nozzle (0.20mm STRUCTURAL).
 - `gcode/embosser_robot_rollers_knob_PETG_COREONE_HF0.4_2h27m.gcode`: high-flow 0.4 nozzle (0.20mm SPEED).
+
+v2 rollers only (2026-12-04, sliced from the v2 STL files, both rollers on one bed with a 6 mm brim, no knob: reuse the printed body, gears and knob):
+
+- `gcode/embosser_robot_rollers_v2_PETG_1h46m.gcode`: Creality Hi.
+- `gcode/embosser_robot_rollers_v2_PETG_COREONE_std0.4_2h57m.gcode`: CORE One, standard 0.4 nozzle.
+- `gcode/embosser_robot_rollers_v2_PETG_COREONE_HF0.4_2h16m.gcode`: CORE One, high-flow 0.4 nozzle.
 
 The designer recommends PLA and grease on the gears. PETG is what the lab printer has loaded, so test the snap fits and the gears before you force them.
 
